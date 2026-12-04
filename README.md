@@ -35,8 +35,6 @@ Chi tiết ở [kiến trúc](docs/architecture.md) và [luồng ứng phó](con
 
 Các trường hợp đã mô tả gồm quét cổng chu vi, hoạt động web bất thường, xác thực bất thường, tải file đáng nghi, tác vụ định kỳ và thay đổi nhật ký Windows. Bảng [kịch bản giám sát](docs/scenarios.md) gắn từng playbook với nguồn log và chế độ ứng phó. Bảng [MITRE ATT&CK](docs/mitre-attack-coverage.md) đối chiếu kỹ thuật và rule.
 
-Bộ [300 ca kiểm thử PB01–PB07](docs/playbook-test-cases.md) liệt kê từng tình huống phát hiện, đối chứng, chất lượng dữ liệu và hậu kiểm workflow.
-
 ## Bắt đầu
 
 Để kiểm tra phần tổng hợp OPS3 với dữ liệu mẫu có sẵn, chạy từ thư mục gốc của repo bằng Python 3.
