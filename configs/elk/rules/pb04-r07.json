@@ -1,6 +1,6 @@
 {
-  "rule_id": "datn-pb05-r07",
-  "name": "PB05 R07 - Mau SQLi / path traversal trong URL",
+  "rule_id": "datn-pb04-r07",
+  "name": "PB04 R07 - Khai thác ứng dụng Web qua SQL Injection và Path Traversal | Mau SQLi / path traversal trong URL",
   "description": "url.original chua mau SQLi hoac traversal (ke ca dang ma hoa %). Gom theo source.ip. T1190. Chi la dau hieu THU -> can nguoi duyet truoc khi chan.",
   "type": "threshold",
   "index": [
@@ -15,7 +15,7 @@
   "max_signals": 100,
   "tags": [
     "DATN",
-    "PB05",
+    "PB04",
     "R07",
     "mode:approval"
   ],

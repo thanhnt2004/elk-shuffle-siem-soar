@@ -1,6 +1,8 @@
 # Biên bản triển khai và kiểm thử ngày 24–25/11/2026
 
-Bản tóm lược từ báo cáo lab ngày 25/11/2026. Đợt triển khai ghi nhận tám workflow và 16 rule Elastic cho PB02, PB03, PB05, PB15, PB16, PB18, PB23 và PB31. Sáu playbook được chốt là PB02, PB03, PB05, PB16, PB18 và PB31. PB15 và PB23 được giữ từ đợt trước. [Kết quả PB01](../../results.md#pb01-r01) thuộc đợt riêng.
+> Biên bản giữ mã của ngày chạy. Từ 28/11/2026, mã đang dùng cho SQL Injection/Path Traversal là PB04 (trước đây PB05), Scheduled Task là PB05 (trước đây PB18), Reverse shell là PB06 (trước đây PB16) và đóng gói/tuồn dữ liệu là PB07 (trước đây PB31). Hậu tố Rxx và mã lượt thử trong hồ sơ giữ theo bản ghi gốc.
+
+Bản tóm lược từ báo cáo lab ngày 25/11/2026. Đợt triển khai ghi nhận tám workflow và 16 rule Elastic cho PB02, PB03, PB05, PB15, PB16, PB18, PB23 và PB31. Sáu playbook được chốt là PB02, PB03, PB05, PB16, PB18 và PB31. PB15 và PB23 được giữ từ đợt trước. [Kết quả PB01](../results.md#pb01-r01) thuộc đợt riêng.
 
 ## Ứng phó đã qua hậu kiểm
 
@@ -39,4 +41,4 @@ Bảng OPS3 và bảng hậu kiểm sử dụng các tập bản ghi với tiêu
 - Tìm số liệu OPS3 trong `datn-metrics` theo `batch_id` và `schema_version: 2`.
 - PB18 ghi nhận XML của task trước khi vô hiệu hóa và hậu kiểm trạng thái `Disabled`. PB23 R67 ghi nhận kết nối mới bị chặn trong khi log Windows vẫn tiếp tục về ELK.
 
-[Minh chứng PB16 và PB31](../pb16-pb31/2026-11-25.md).
+[Minh chứng PB16 và PB31](pb06-pb07-response-verification.md).

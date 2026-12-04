@@ -1,6 +1,6 @@
 {
   "rule_id": "datn-pb03-r05",
-  "name": "PB03 R05 - Credential stuffing web (dau hieu tu dong)",
+  "name": "PB03 R05 - Tấn công mật khẩu | Credential stuffing web (dau hieu tu dong)",
   "description": "That bai co dau hieu tu dong (khong cookie phien hoac UA script), >= 10 user.name khac nhau tu 1 source.ip trong 6 phut. T1110.004.",
   "type": "threshold",
   "index": [

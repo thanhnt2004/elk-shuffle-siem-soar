@@ -1,6 +1,6 @@
 {
-  "rule_id": "datn-pb16-r37",
-  "name": "PB16 R37 - Reverse shell Linux (mau lenh)",
+  "rule_id": "datn-pb06-r37",
+  "name": "PB06 R37 - Reverse shell trên Linux | Reverse shell Linux (mau lenh)",
   "description": "auditd.log.proctitle chua mau reverse shell: /dev/tcp, /dev/udp, mkfifo, socat exec, nc/ncat -e, python socket connect, pty.spawn. Gom theo host.name. T1059.004.",
   "type": "threshold",
   "index": [
@@ -15,7 +15,7 @@
   "max_signals": 100,
   "tags": [
     "DATN",
-    "PB16",
+    "PB06",
     "R37",
     "mode:automatic"
   ],

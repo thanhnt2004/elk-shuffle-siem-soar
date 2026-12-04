@@ -163,6 +163,17 @@ def make_result(data, alert, now):
     return doc
 
 
+LEGACY_PLAYBOOKS = {
+    "datn-pb05-r07": "PB04",
+    "datn-pb05-r08": "PB04",
+    "datn-pb05-r09": "PB04",
+    "datn-pb18-r16": "PB05",
+    "datn-pb16-r37": "PB06",
+    "datn-pb31-r43": "PB07",
+    "datn-pb31-r44": "PB07",
+}
+
+
 def record(data):
     if not re.fullmatch(r"[a-f0-9]{64}", str(data.get("alert_id", ""))):
         raise ValueError("alert_id khong phai UUID canh bao Elastic (64 hex)")
@@ -170,7 +181,8 @@ def record(data):
     if not re.fullmatch(r"PB\d{2}", str(pb)):
         raise ValueError("playbook_id phai dang PBxx")
     rule_id = data.get("rule_id")
-    if not re.fullmatch(rf"datn-{str(pb).lower()}-r\d{{2}}", str(rule_id)):
+    if not (re.fullmatch(rf"datn-{str(pb).lower()}-r\d{{2}}", str(rule_id))
+            or LEGACY_PLAYBOOKS.get(str(rule_id)) == pb):
         raise ValueError("rule_id phai la ID day du datn-pbNN-rNN cua dung playbook")
     data["_entity_field"] = data["entity_field"]
     data["_entity_value"] = clean_entity(data["entity_field"], data["entity_value"])

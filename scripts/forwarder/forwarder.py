@@ -110,15 +110,29 @@ def mode_from_tags(tags):
     return "notify"
 
 
+LEGACY_PLAYBOOKS = {
+    "datn-pb05-r07": "PB04",
+    "datn-pb05-r08": "PB04",
+    "datn-pb05-r09": "PB04",
+    "datn-pb18-r16": "PB05",
+    "datn-pb16-r37": "PB06",
+    "datn-pb31-r43": "PB07",
+    "datn-pb31-r44": "PB07",
+}
+
+
 def build_payload(src):
     tags = get(src, "kibana.alert.rule.tags", []) or []
     rule_id = next((t for t in tags if re.fullmatch(r"R\d{2}", t)), None)
     playbook_id = next((t for t in tags if re.fullmatch(r"PB\d{2}", t)), None)
+    stable_id = get(src, "kibana.alert.rule.rule_id")
+    playbook_id = LEGACY_PLAYBOOKS.get(stable_id, playbook_id)
     cardinality = get(src, "kibana.alert.threshold_result.cardinality", []) or []
     return {
         "schema_version": "2.0",
         "playbook_id": playbook_id,
         "rule_id": rule_id,
+        **({"source_rule_id": stable_id} if stable_id in LEGACY_PLAYBOOKS else {}),
         "rule_name": get(src, "kibana.alert.rule.name"),
         "alert_id": get(src, "kibana.alert.uuid"),
         "alert_time": (get(src, "kibana.alert.original_time")

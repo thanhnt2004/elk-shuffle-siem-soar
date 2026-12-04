@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lam giau alert cho 8 playbook SOAR (DATN): PB02, PB03, PB05, PB15, PB16, PB18, PB23, PB31.
+"""Lam giau alert SOAR (DATN) cho PB02-PB07, PB15 va PB23.
 
 Shuffle goi qua SSH (ubuntu@10.99.0.1), tham so la payload forwarder da base64:
     python3 -I /opt/datn/src/soar/datn-enrich.py <PBnn> <payload_base64>
@@ -31,10 +31,10 @@ EXEC_EXT = (".exe", ".dll", ".ps1", ".bat", ".vbs", ".hta", ".scr", ".cmd")
 # Cua so gop (giay) theo PB + thuc the: cac alert gan nhu dong thoi cua CUNG mot dot tan cong
 # (R02+R03, R04+R05, R07+R08/R09) chi xu ly mot lan. Khong dung cua so dai bang TTL chan vi enrich
 # khong biet IP da duoc go chan som (chan lai IP dang bi chan van idempotent: chi gia han TTL).
-# PB15/PB18/PB23 = 0: moi file/task/lan xoa log la mot su co rieng; R68 chi khop thay doi "removed"
+# PB15/PB05/PB23 = 0: moi file/task/lan xoa log la mot su co rieng; R68 chi khop thay doi "removed"
 # nen buoc khoi phuc cua SOAR khong tu kich hoat lai.
-COOLDOWN = {"PB02": 120, "PB03": 120, "PB05": 120, "PB15": 0, "PB18": 0, "PB23": 0,
-            "PB16": 0, "PB31": 0}   # PB16/PB31: moi lan reverse shell/tuon du lieu la su co rieng
+COOLDOWN = {"PB02": 120, "PB03": 120, "PB04": 120, "PB15": 0, "PB05": 0, "PB23": 0,
+            "PB06": 0, "PB07": 0}   # PB06/PB07: moi lan reverse shell/tuon du lieu la su co rieng
 VN = timezone(timedelta(hours=7))
 
 
@@ -116,8 +116,12 @@ def buckets(resp, name):
 def recent_success(es, pb, field, value, seconds, alert_id):
     """Da co ket qua terminal thanh cong cho cung PB + thuc the trong khoang `seconds` -> cooldown."""
     since = (datetime.now(timezone.utc) - timedelta(seconds=seconds)).isoformat()
+    playbook_filter = {"term": {"playbook_id": pb}}
+    previous_rules = [rid for rid, new in LEGACY_PLAYBOOKS.items() if new == pb]
+    if previous_rules:
+        playbook_filter = {"bool": {"should": [playbook_filter, {"terms": {"rule_id": previous_rules}}], "minimum_should_match": 1}}
     r = es.search("datn-soar-results", {"size": 1, "_source": ["alert_id", "@timestamp"], "query": {"bool": {
-        "filter": [{"term": {"playbook_id": pb}}, {"term": {"entity_value": value}},
+        "filter": [playbook_filter, {"term": {"entity_value": value}},
                    {"term": {"result": "success"}}, {"range": {"@timestamp": {"gte": since}}}],
         "must_not": [{"term": {"alert_id": alert_id}}]}}})
     hits = r["hits"]["hits"]
@@ -170,7 +174,7 @@ def pb03(es, alert, start, payload):
     return data
 
 
-def pb05(es, alert, start, payload):
+def pb04(es, alert, start, payload):
     ip = web_ip(payload)
     r = es.search("datn-web-*", {"size": 5, "sort": [{"@timestamp": "desc"}],
                                  "_source": ["url.original", "http.response.status_code", "http.request.id", "@timestamp"],
@@ -252,7 +256,7 @@ def pb15(es, alert, start, payload):
             "summary": f"Host: {host}\nFile: {files[0]}\nNguồn tải: {dest or 'không xác định'}\nLệnh: {short(cmd, 160)}"}
 
 
-def pb18(es, alert, start, payload):
+def pb05(es, alert, start, payload):
     host = payload.get("host_name") or first(get(alert, "host.name"))
     task = first(get(alert, "winlog.event_data.TaskName"))
     content = first(get(alert, "winlog.event_data.TaskContent")) or ""
@@ -310,7 +314,7 @@ def pf_dest_from_lan(es, host_ip, start):
     return None, None
 
 
-def pb16(es, alert, start, payload):
+def pb06(es, alert, start, payload):
     """Reverse shell Linux: tim proctitle mau reverse shell, lay IP C2 de chan egress (cat state = kill shell song)."""
     host = payload.get("host_name") or first(get(alert, "host.name"))
     hip = host_ipv4(alert)
@@ -339,7 +343,7 @@ def pb16(es, alert, start, payload):
                         "\nChặn egress (cắt state → shell đang sống bị ngắt). Lưu ý: kill tiến trình cần responder gói B.")}
 
 
-def pb31(es, alert, start, payload):
+def pb07(es, alert, start, payload):
     """Dong goi + tuon du lieu. R43 Ubuntu (proctitle tar + nc), R44 Windows (4104 Compress + WebRequest)."""
     host = payload.get("host_name") or first(get(alert, "host.name"))
     hip = host_ipv4(alert)
@@ -403,15 +407,26 @@ def pb31(es, alert, start, payload):
                         ("; cách ly file nén." if qpath else "; không cách ly (ngoài phạm vi lab).")) }
 
 
-HANDLERS = {"PB02": pb02, "PB03": pb03, "PB05": pb05, "PB15": pb15, "PB18": pb18, "PB23": pb23,
-            "PB16": pb16, "PB31": pb31}
+HANDLERS = {"PB02": pb02, "PB03": pb03, "PB04": pb04, "PB15": pb15, "PB05": pb05, "PB23": pb23,
+            "PB06": pb06, "PB07": pb07}
+
+
+LEGACY_PLAYBOOKS = {
+    "datn-pb05-r07": "PB04",
+    "datn-pb05-r08": "PB04",
+    "datn-pb05-r09": "PB04",
+    "datn-pb18-r16": "PB05",
+    "datn-pb16-r37": "PB06",
+    "datn-pb31-r43": "PB07",
+    "datn-pb31-r44": "PB07",
+}
 
 
 def main():
     pb = sys.argv[1] if len(sys.argv) > 1 else ""
     out = {"ok": False, "playbook_id": pb}
     try:
-        if pb not in HANDLERS or len(sys.argv) != 3:
+        if (pb not in HANDLERS and pb not in {"PB16", "PB18", "PB31"}) or len(sys.argv) != 3:
             raise ValueError(f"dung: datn-enrich.py <{'|'.join(HANDLERS)}> <payload_base64>")
         payload = json.loads(base64.b64decode(sys.argv[2], validate=True))
         if payload.get("playbook_id") != pb:
@@ -429,14 +444,21 @@ def main():
         out.update({"rule_tag": payload.get("rule_id"), "rule_full_id": get(alert, "kibana.alert.rule.rule_id"),
                     "rule_name": get(alert, "kibana.alert.rule.name"), "alert_start": start.isoformat(),
                     "alert_start_vn": vn(start), "risk_score": get(alert, "kibana.alert.risk_score")})
-        data = HANDLERS[pb](es, alert, start, payload)
+        stable_id = out["rule_full_id"]
+        handler_pb = LEGACY_PLAYBOOKS.get(stable_id, pb)
+        if stable_id in LEGACY_PLAYBOOKS:
+            original_pb = stable_id.split("-")[1].upper()
+            if pb not in (original_pb, handler_pb):
+                raise ValueError("playbook_id khong khop rule cu")
+        out["playbook_id"] = handler_pb
+        data = HANDLERS[handler_pb](es, alert, start, payload)
         ok = data.pop("ok", True)
         out.update(data)
         if out.get("entity_value") in PROTECTED:
             ok, out["reason"] = False, "thuc the thuoc ha tang duoc bao ve"
         prev = None
-        if ok and out.get("entity_value") and COOLDOWN[pb] > 0:
-            prev = recent_success(es, pb, out["entity_field"], out["entity_value"], COOLDOWN[pb], alert_id)
+        if ok and out.get("entity_value") and COOLDOWN[handler_pb] > 0:
+            prev = recent_success(es, handler_pb, out["entity_field"], out["entity_value"], COOLDOWN[handler_pb], alert_id)
         out["cooldown"] = bool(prev)
         if prev:
             out["cooldown_alert"] = prev

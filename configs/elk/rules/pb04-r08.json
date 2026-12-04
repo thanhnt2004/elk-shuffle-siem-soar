@@ -1,6 +1,6 @@
 {
-  "rule_id": "datn-pb05-r08",
-  "name": "PB05 R08 - SQLi gay loi 500 (dau hieu thanh cong)",
+  "rule_id": "datn-pb04-r08",
+  "name": "PB04 R08 - Khai thác ứng dụng Web qua SQL Injection và Path Traversal | SQLi gay loi 500 (dau hieu thanh cong)",
   "description": "Theo source.ip: request khop mau SQLi roi phan hoi 500 trong 2 phut. T1190.",
   "type": "eql",
   "index": [
@@ -15,7 +15,7 @@
   "max_signals": 100,
   "tags": [
     "DATN",
-    "PB05",
+    "PB04",
     "R08",
     "mode:automatic"
   ],

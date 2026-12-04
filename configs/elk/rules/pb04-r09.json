@@ -1,6 +1,6 @@
 {
-  "rule_id": "datn-pb05-r09",
-  "name": "PB05 R09 - Path traversal doc duoc file",
+  "rule_id": "datn-pb04-r09",
+  "name": "PB04 R09 - Khai thác ứng dụng Web qua SQL Injection và Path Traversal | Path traversal doc duoc file",
   "description": "url.original co mau traversal, status 200 va than phan hoi > 1000 byte (co the da doc duoc file). Gom theo source.ip. T1190.",
   "type": "threshold",
   "index": [
@@ -15,7 +15,7 @@
   "max_signals": 100,
   "tags": [
     "DATN",
-    "PB05",
+    "PB04",
     "R09",
     "mode:automatic"
   ],

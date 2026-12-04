@@ -1,0 +1,52 @@
+{
+  "rule_id": "datn-pb01-r01",
+  "name": "PB01 R01 - Dò quét cổng",
+  "description": "Mot source.ip bi block tren WAN toi it nhat 20 cong dich khac nhau trong cua so nhin lai 6 phut; khong ket luan khai thac thanh cong.",
+  "type": "threshold",
+  "index": [
+    "datn-pfsense-fw-*"
+  ],
+  "language": "kuery",
+  "query": "event.action:block and observer.ingress.zone:wan and source.ip:* and destination.port:*",
+  "severity": "medium",
+  "risk_score": 47,
+  "from": "now-360s",
+  "interval": "1m",
+  "max_signals": 100,
+  "threshold": {
+    "field": [
+      "source.ip"
+    ],
+    "value": 1,
+    "cardinality": [
+      {
+        "field": "destination.port",
+        "value": 20
+      }
+    ]
+  },
+  "tags": [
+    "DATN",
+    "PB01",
+    "R01",
+    "mode:notify"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0007",
+        "name": "Discovery",
+        "reference": "https://attack.mitre.org/tactics/TA0007/"
+      },
+      "technique": [
+        {
+          "id": "T1046",
+          "name": "Network Service Discovery",
+          "reference": "https://attack.mitre.org/techniques/T1046/"
+        }
+      ]
+    }
+  ],
+  "enabled": false
+}

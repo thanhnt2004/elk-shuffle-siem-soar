@@ -9,7 +9,7 @@
 
 PB01 là luồng thông báo với một bước ghi bằng chứng sau Telegram theo biên bản ngày 24/11. Nhánh dừng sớm trong PB01 có phạm vi ghi kết quả riêng.
 
-PB31 dùng chung một nút User Input cho cả Ubuntu và Windows. Sau khi được duyệt, workflow chọn nhánh theo hệ điều hành và ghi kết quả kèm ID của bước duyệt. PB16 chạy tự động và đối chiếu việc chặn kết nối ra qua log pfSense. [Minh chứng PB16 và PB31](../../docs/evidence/pb16-pb31/2026-11-25.md).
+PB07 dùng chung một nút User Input cho cả Ubuntu và Windows. Sau khi được duyệt, workflow chọn nhánh theo hệ điều hành và ghi kết quả kèm ID của bước duyệt. PB06 chạy tự động và đối chiếu việc chặn kết nối ra qua log pfSense. [Minh chứng PB06 và PB07](../../docs/evidence/pb06-pb07-response-verification.md).
 
 ## Tệp cấu hình
 

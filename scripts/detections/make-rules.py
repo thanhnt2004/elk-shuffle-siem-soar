@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sinh file JSON rule Kibana cho 6 playbook da chot (PB02, PB03, PB05, PB15, PB18, PB23).
+"""Sinh file JSON rule Kibana cho PB02-PB07, PB15 va PB23.
 
 Chay: python3 make-rules.py <thu_muc_ra>   -> ghi pbNN-rNN.json (rule_id on dinh datn-pbNN-rNN)
 Nap: source /opt/datn/datn-env.sh; source /opt/datn/detections/rule-helpers.sh; mkrule <file>
@@ -36,11 +36,21 @@ def tech(tid, name, sub=None):
     return t
 
 
+PLAYBOOK_TITLES = {
+    "PB02": "Quét lỗ hổng và dò tìm nội dung Web",
+    "PB03": "Tấn công mật khẩu",
+    "PB04": "Khai thác ứng dụng Web qua SQL Injection và Path Traversal",
+    "PB05": "Tạo tác vụ theo lịch trên Windows",
+    "PB06": "Reverse shell trên Linux",
+    "PB07": "Đóng gói và tuồn dữ liệu",
+}
+
+
 def rule(pb, r, name, desc, rtype, index, query, sev, risk, mode, threat, *, language="kuery",
          threshold=None, frm="now-360s", interval="1m"):
     d = {
         "rule_id": f"datn-{pb.lower()}-{r.lower()}",
-        "name": f"{pb} {r} - {name}",
+        "name": f"{pb} {r} - {PLAYBOOK_TITLES[pb]} | {name}" if pb in PLAYBOOK_TITLES else f"{pb} {r} - {name}",
         "description": desc,
         "type": rtype,
         "index": index,
@@ -130,8 +140,8 @@ RULES = [
            "technique": [tech("T1110", "Brute Force", ("T1110.001", "Password Guessing"))]}],
          frm="now-900s"),
 
-    # ---------------- PB05 SQLi / path traversal ----------------
-    rule("PB05", "R07", "Mau SQLi / path traversal trong URL",
+    # ---------------- PB04 SQLi / path traversal ----------------
+    rule("PB04", "R07", "Mau SQLi / path traversal trong URL",
          "url.original chua mau SQLi hoac traversal (ke ca dang ma hoa %). Gom theo source.ip. T1190. "
          "Chi la dau hieu THU -> can nguoi duyet truoc khi chan.",
          "threshold", WEB, f"event.dataset:nginx.access and url.original:({SQLI} or {TRAV})",
@@ -139,7 +149,7 @@ RULES = [
          [{"framework": "MITRE ATT&CK", "tactic": tactic("TA0001"),
            "technique": [tech("T1190", "Exploit Public-Facing Application")]}],
          threshold={"field": ["source.ip"], "value": 1}),
-    rule("PB05", "R08", "SQLi gay loi 500 (dau hieu thanh cong)",
+    rule("PB04", "R08", "SQLi gay loi 500 (dau hieu thanh cong)",
          "Theo source.ip: request khop mau SQLi roi phan hoi 500 trong 2 phut. T1190.",
          "eql", WEB,
          'sequence by source.ip with maxspan=2m '
@@ -149,7 +159,7 @@ RULES = [
          "critical", 82, "automatic",
          [{"framework": "MITRE ATT&CK", "tactic": tactic("TA0001"),
            "technique": [tech("T1190", "Exploit Public-Facing Application")]}]),
-    rule("PB05", "R09", "Path traversal doc duoc file",
+    rule("PB04", "R09", "Path traversal doc duoc file",
          "url.original co mau traversal, status 200 va than phan hoi > 1000 byte (co the da doc duoc file). "
          "Gom theo source.ip. T1190.",
          "threshold", WEB,
@@ -184,8 +194,8 @@ RULES = [
          [{"framework": "MITRE ATT&CK", "tactic": tactic("TA0011"),
            "technique": [tech("T1105", "Ingress Tool Transfer")]}]),
 
-    # ---------------- PB18 scheduled task ----------------
-    rule("PB18", "R16", "Tao scheduled task",
+    # ---------------- PB05 scheduled task ----------------
+    rule("PB05", "R16", "Tao scheduled task",
          "Security 4698 (task moi), loai task he thong \\Microsoft\\* va task cap nhat OneDrive. "
          "Bo nhanh Sysmon 1 schtasks de mot task chi sinh mot alert (license Basic khong co suppression). T1053.005.",
          "query", WIN,
@@ -215,8 +225,8 @@ RULES = [
            "technique": [tech("T1685", "Disable or Modify Tools", ("T1685.001", "Disable or Modify Windows Event Log"))]}],
          threshold={"field": ["host.name"], "value": 1}),
 
-    # ---------------- PB16 reverse shell (Linux) ----------------
-    rule("PB16", "R37", "Reverse shell Linux (mau lenh)",
+    # ---------------- PB06 reverse shell (Linux) ----------------
+    rule("PB06", "R37", "Reverse shell Linux (mau lenh)",
          "auditd.log.proctitle chua mau reverse shell: /dev/tcp, /dev/udp, mkfifo, socat exec, nc/ncat -e, "
          "python socket connect, pty.spawn. Gom theo host.name. T1059.004.",
          "threshold", UBU,
@@ -228,8 +238,8 @@ RULES = [
            "technique": [tech("T1571", "Non-Standard Port")]}],
          threshold={"field": ["host.name"], "value": 1}),
 
-    # ---------------- PB31 dong goi + tuon du lieu ----------------
-    rule("PB31", "R43", "Nen roi tuon du lieu (Ubuntu)",
+    # ---------------- PB07 dong goi + tuon du lieu ----------------
+    rule("PB07", "R43", "Nen roi tuon du lieu (Ubuntu)",
          "Theo host.name: SYSCALL execve tar/zip/gzip roi SYSCALL execve nc/scp/socat/curl... trong 10 phut. "
          "process.name lay tu ban ghi SYSCALL (EXECVE bi mang hoa hex). T1560.001 + T1048.003.",
          "eql", UBU,
@@ -241,7 +251,7 @@ RULES = [
            "technique": [tech("T1048", "Exfiltration Over Alternative Protocol", ("T1048.003", "Exfiltration Over Unencrypted Non-C2 Protocol"))]},
           {"framework": "MITRE ATT&CK", "tactic": tactic("TA0009"),
            "technique": [tech("T1560", "Archive Collected Data", ("T1560.001", "Archive via Utility"))]}]),
-    rule("PB31", "R44", "Nen roi tuon du lieu (Windows)",
+    rule("PB07", "R44", "Nen roi tuon du lieu (Windows)",
          "Theo host.name: 4104 Compress-Archive roi 4104 Invoke-WebRequest/RestMethod hoac Net.WebClient trong 10 phut. "
          "Chay rieng tung lenh thi moi lenh la mot script block. T1560.001 + T1041.",
          "eql", WIN,

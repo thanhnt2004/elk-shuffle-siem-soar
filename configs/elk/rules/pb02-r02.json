@@ -1,6 +1,6 @@
 {
   "rule_id": "datn-pb02-r02",
-  "name": "PB02 R02 - Do thu muc web (404 flood)",
+  "name": "PB02 R02 - Quét lỗ hổng và dò tìm nội dung Web | Do thu muc web (404 flood)",
   "description": "Mot source.ip tao >= 30 phan hoi 404 trong cua so 6 phut (wordlist scanning). T1595.003.",
   "type": "threshold",
   "index": [

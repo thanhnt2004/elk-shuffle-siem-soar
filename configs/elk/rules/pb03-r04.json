@@ -1,6 +1,6 @@
 {
   "rule_id": "datn-pb03-r04",
-  "name": "PB03 R04 - Password spraying web",
+  "name": "PB03 R04 - Tấn công mật khẩu | Password spraying web",
   "description": ">= 5 user.name khac nhau dang nhap that bai tu 1 source.ip trong 6 phut. T1110.003.",
   "type": "threshold",
   "index": [

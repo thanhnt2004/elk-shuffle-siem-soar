@@ -1,6 +1,6 @@
 {
   "rule_id": "datn-pb03-r06",
-  "name": "PB03 R06 - Dang nhap duoc sau nhieu lan sai",
+  "name": "PB03 R06 - Tấn công mật khẩu | Dang nhap duoc sau nhieu lan sai",
   "description": "Theo source.ip: 5 lan dang nhap that bai roi 1 lan thanh cong trong 10 phut. T1110.001.",
   "type": "eql",
   "index": [

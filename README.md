@@ -1,5 +1,7 @@
 # ELK × Shuffle SIEM–SOAR Lab
 
+> Danh mục vận hành dùng mã PB01–PB07 theo thứ tự kịch bản. Xem [ánh xạ rule và ATT&CK](docs/mitre-attack-coverage.md) để đối chiếu các mã hiện tại với minh chứng.
+
 ![Ảnh bìa ELK × Shuffle SIEM / SOAR Lab](screenshots/architecture/cover.png)
 
 Đồ án xây dựng và đánh giá hệ thống giám sát an ninh trên VMware và AWS EC2. ELK thu thập log Windows, Linux, web và pfSense, phát hiện hành vi theo MITRE ATT&CK rồi chuyển cảnh báo sang Shuffle. Playbook có thể gửi thông báo, thực hiện ứng phó hoặc chờ analyst phê duyệt. OPS3 tổng hợp kết quả theo từng đợt kiểm thử.
@@ -11,7 +13,7 @@
 | Thu thập log | Tài liệu hạ tầng ghi nhận dữ liệu Windows, Ubuntu, Nginx và pfSense trong Elasticsearch. |
 | PB01 | Có biên bản đầu cuối cho một ca đối chứng bằng lưu lượng thật và một ca dương tính bằng log giả lập. |
 | Đợt triển khai 24–25/11/2026 | Biên bản ghi nhận 8 workflow và 16 rule trong đợt này, ngoài luồng PB01 đã có từ trước. |
-| Kiểm thử ứng phó |  |
+| Kiểm thử ứng phó | [Biên bản hậu kiểm theo playbook và rule](docs/evidence/playbook-deployment-results.md) |
 
 Xem [kết quả và cách đo](docs/results.md) và [các mục còn trống](docs/pending.md).
 
@@ -32,6 +34,8 @@ Chi tiết ở [kiến trúc](docs/architecture.md) và [luồng ứng phó](con
 ## Kịch bản giám sát
 
 Các trường hợp đã mô tả gồm quét cổng chu vi, hoạt động web bất thường, xác thực bất thường, tải file đáng nghi, tác vụ định kỳ và thay đổi nhật ký Windows. Bảng [kịch bản giám sát](docs/scenarios.md) gắn từng playbook với nguồn log và chế độ ứng phó. Bảng [MITRE ATT&CK](docs/mitre-attack-coverage.md) đối chiếu kỹ thuật và rule.
+
+Bộ [300 ca kiểm thử PB01–PB07](docs/playbook-test-cases.md) liệt kê từng tình huống phát hiện, đối chứng, chất lượng dữ liệu và hậu kiểm workflow.
 
 ## Bắt đầu
 

@@ -1,6 +1,6 @@
 {
-  "rule_id": "datn-pb18-r16",
-  "name": "PB18 R16 - Tao scheduled task",
+  "rule_id": "datn-pb05-r16",
+  "name": "PB05 R16 - Tạo tác vụ theo lịch trên Windows | Tao scheduled task",
   "description": "Security 4698 (task moi), loai task he thong \\Microsoft\\* va task cap nhat OneDrive. Bo nhanh Sysmon 1 schtasks de mot task chi sinh mot alert (license Basic khong co suppression). T1053.005.",
   "type": "query",
   "index": [
@@ -15,7 +15,7 @@
   "max_signals": 100,
   "tags": [
     "DATN",
-    "PB18",
+    "PB05",
     "R16",
     "mode:approval"
   ],

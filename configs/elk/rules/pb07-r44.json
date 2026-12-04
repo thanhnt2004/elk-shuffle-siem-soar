@@ -1,13 +1,13 @@
 {
-  "rule_id": "datn-pb31-r43",
-  "name": "PB31 R43 - Nen roi tuon du lieu (Ubuntu)",
-  "description": "Theo host.name: SYSCALL execve tar/zip/gzip roi SYSCALL execve nc/scp/socat/curl... trong 10 phut. process.name lay tu ban ghi SYSCALL (EXECVE bi mang hoa hex). T1560.001 + T1048.003.",
+  "rule_id": "datn-pb07-r44",
+  "name": "PB07 R44 - Đóng gói và tuồn dữ liệu | Nen roi tuon du lieu (Windows)",
+  "description": "Theo host.name: 4104 Compress-Archive roi 4104 Invoke-WebRequest/RestMethod hoac Net.WebClient trong 10 phut. Chay rieng tung lenh thi moi lenh la mot script block. T1560.001 + T1041.",
   "type": "eql",
   "index": [
-    "datn-ubuntu-audit-*"
+    "datn-windows-*"
   ],
   "language": "eql",
-  "query": "sequence by host.name with maxspan=10m [process where event.action == \"syscall\" and process.name in (\"tar\",\"zip\",\"gzip\",\"7z\",\"7za\",\"bzip2\",\"xz\",\"zstd\")] [process where event.action == \"syscall\" and process.name in (\"nc\",\"ncat\",\"scp\",\"sftp\",\"socat\",\"curl\",\"wget\")]",
+  "query": "sequence by host.name with maxspan=10m [any where event.code == \"4104\" and powershell.file.script_block_text like~ \"*compress-archive*\"] [any where event.code == \"4104\" and (powershell.file.script_block_text like~ \"*invoke-webrequest*\" or powershell.file.script_block_text like~ \"*invoke-restmethod*\" or powershell.file.script_block_text like~ \"*net.webclient*\" or powershell.file.script_block_text like~ \"*uploadfile*\")]",
   "severity": "critical",
   "risk_score": 82,
   "from": "now-360s",
@@ -15,8 +15,8 @@
   "max_signals": 100,
   "tags": [
     "DATN",
-    "PB31",
-    "R43",
+    "PB07",
+    "R44",
     "mode:approval"
   ],
   "threat": [
@@ -29,16 +29,9 @@
       },
       "technique": [
         {
-          "id": "T1048",
-          "name": "Exfiltration Over Alternative Protocol",
-          "reference": "https://attack.mitre.org/techniques/T1048/",
-          "subtechnique": [
-            {
-              "id": "T1048.003",
-              "name": "Exfiltration Over Unencrypted Non-C2 Protocol",
-              "reference": "https://attack.mitre.org/techniques/T1048/003/"
-            }
-          ]
+          "id": "T1041",
+          "name": "Exfiltration Over C2 Channel",
+          "reference": "https://attack.mitre.org/techniques/T1041/"
         }
       ]
     },

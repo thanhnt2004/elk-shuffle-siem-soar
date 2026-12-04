@@ -1,6 +1,6 @@
 {
   "rule_id": "datn-pb02-r03",
-  "name": "PB02 R03 - User-Agent cong cu quet web",
+  "name": "PB02 R03 - Quét lỗ hổng và dò tìm nội dung Web | User-Agent cong cu quet web",
   "description": "Request co User-Agent cua cong cu quet (Nikto, sqlmap, ffuf, gobuster, Nmap NSE, Nuclei...). Gom theo source.ip (threshold value 1) thay cho alert_suppression. T1595.002.",
   "type": "threshold",
   "index": [

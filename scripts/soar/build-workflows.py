@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dung (hoac cap nhat) 8 workflow Shuffle cho PB02, PB03, PB05, PB15, PB16, PB18, PB23, PB31.
+"""Dung (hoac cap nhat) workflow Shuffle cho PB02-PB07, PB15 va PB23.
 
 Chay tren EC2 (user ubuntu):  python3 /opt/datn/src/soar/build-workflows.py [PB02 PB03 ...]
 In ra JSON {PBnn: {workflow, hook, webhook_internal}} de dien WEBHOOK_PBnn trong forwarder.
@@ -114,7 +114,7 @@ print(base64.b64encode("\n".join(lines).encode("utf-8")).decode("ascii"), end=""
 def record_cmd(cfg, forced=None, reason_expr='""'):
     body = PREFIX + CHECK + cfg_line(cfg) + r'''
 mode =str(ev.get("response_mode") or "notify")
-rid = enr.get("rule_full_id") or ("datn-" + CFG["pb"].lower() + "-" + str(ev.get("rule_id") or "").lower())
+rid = enr.get("rule_full_id") or ev.get("source_rule_id") or ("datn-" + CFG["pb"].lower() + "-" + str(ev.get("rule_id") or "").lower())
 ef = enr.get("entity_field") or CFG["entity_field"]
 evv = enr.get("entity_value") or (ev.get("source_ip") if ef == "source.ip" else ev.get("host_name"))
 ctx = {"playbook_id": CFG["pb"], "rule_id": rid, "alert_id": ev.get("alert_id"),
@@ -158,19 +158,19 @@ def pf_verify(table, var):
 
 SPECS = {
     "PB02": {
-        "title": "Quét lỗ hổng / dò thư mục web", "icon": "🕸️", "entity_field": "source.ip", "allowlist": True,
+        "title": "Quét lỗ hổng và dò tìm nội dung Web", "icon": "🕸️", "entity_field": "source.ip", "allowlist": True,
         "chains": {"automatic": {
             "action": "Nginx deny {ip} ttl=1800s (Ubuntu .103, lớp 7)",
             "respond": [("respond", UBU, "sudo /usr/local/sbin/soar-nginx-deny add $exec.source_ip 1800")],
             "verify": [("verify", UBU, "sudo /usr/local/sbin/soar-nginx-deny test $exec.source_ip", ["PRESENT nginx"])]}}},
     "PB03": {
-        "title": "Tấn công đăng nhập web", "icon": "🔐", "entity_field": "source.ip", "allowlist": True,
+        "title": "Tấn công mật khẩu", "icon": "🔐", "entity_field": "source.ip", "allowlist": True,
         "chains": {"automatic": {
             "action": "Nginx deny {ip} ttl=1800s (Ubuntu .103, lớp 7)",
             "respond": [("respond", UBU, "sudo /usr/local/sbin/soar-nginx-deny add $exec.source_ip 1800")],
             "verify": [("verify", UBU, "sudo /usr/local/sbin/soar-nginx-deny test $exec.source_ip", ["PRESENT nginx"])]}}},
-    "PB05": {
-        "title": "Khai thác web (SQLi / path traversal)", "icon": "💥", "entity_field": "source.ip", "allowlist": True,
+    "PB04": {
+        "title": "Khai thác ứng dụng Web qua SQL Injection và Path Traversal", "icon": "💥", "entity_field": "source.ip", "allowlist": True,
         "chains": {
             "automatic": {
                 "action": "pfSense soar_block {ip} ttl=7200s (chặn WAN lớp 3)",
@@ -189,8 +189,8 @@ SPECS = {
                         ("respond_egress", PF, "/usr/local/sbin/soar-pf.sh add soar_egress $enrich.output.dest_ip 7200")],
             "verify": [("verify_file", WIN, RESP + ' -Action TestPath -Path "$enrich.output.file_path"', ['"result":"ABSENT"']),
                        ("verify_egress", PF) + pf_verify("soar_egress", "$enrich.output.dest_ip")]}}},
-    "PB18": {
-        "title": "Scheduled task (T1053.005)", "icon": "🗓️", "entity_field": "host.name", "allowlist": False,
+    "PB05": {
+        "title": "Tạo tác vụ theo lịch trên Windows", "icon": "🗓️", "entity_field": "host.name", "allowlist": False,
         "chains": {"approval": {
             "action": "DisableTask \\{task} (xuất XML bằng chứng vào C:\\SOAR\\backup)",
             "respond": [("respond", WIN, RESP + ' -Action DisableTask -TaskName "$enrich.output.task_name"')],
@@ -206,14 +206,14 @@ SPECS = {
                 "action": "Cô lập {host_ip} bằng pfSense soar_isolate ttl=1800s (chỉ giữ telemetry 5044)",
                 "respond": [("respond", PF, "/usr/local/sbin/soar-pf.sh add soar_isolate $enrich.output.host_ip 1800")],
                 "verify": [("verify", PF) + pf_verify("soar_isolate", "$enrich.output.host_ip")]}}},
-    "PB16": {
-        "title": "Reverse shell Linux (T1059.004)", "icon": "🐚", "entity_field": "host.name", "allowlist": False,
+    "PB06": {
+        "title": "Reverse shell trên Linux", "icon": "🐚", "entity_field": "host.name", "allowlist": False,
         "chains": {"automatic": {
             "action": "pfSense soar_egress {dest} ttl=7200s (cắt state → shell đang sống bị ngắt)",
             "respond": [("respond", PF, "/usr/local/sbin/soar-pf.sh add soar_egress $enrich.output.dest_ip 7200")],
             "verify": [("verify", PF) + pf_verify("soar_egress", "$enrich.output.dest_ip")]}}},
-    "PB31": {
-        "title": "Đóng gói & tuồn dữ liệu", "icon": "📦", "entity_field": "host.name", "allowlist": False,
+    "PB07": {
+        "title": "Đóng gói và tuồn dữ liệu", "icon": "📦", "entity_field": "host.name", "allowlist": False,
         "chain_field": "$enrich.output.exfil_os", "single_approval": True,
         "approval_action": "Cách ly file nén + pfSense soar_egress chặn đích {dest}",
         "chains": {
@@ -278,7 +278,7 @@ def build(api, b, pb, spec):
 
     # Shuffle 2.3.0 chi chiu duoc MOT node User Input moi workflow: hai nhanh cung approval thi nhanh
     # bi SKIPPED lam node con lai bao "Already Clicked" -> 500. Voi single_approval, duyet MOT lan
-    # truoc khi re nhanh (PB31: duyet roi moi re theo HDH).
+    # truoc khi re nhanh (PB07: duyet roi moi re theo HDH).
     shared_ui = None
     if spec.get("single_approval"):
         scfg = dict(base_cfg, action=spec.get("approval_action", "phan ung"), verify=[],
@@ -294,7 +294,7 @@ def build(api, b, pb, spec):
 
     if len(spec["chains"]) > 1:
         # Moi nhanh chi mot dieu kien. Chon nhanh theo chain_field: mac dinh la che do phan ung,
-        # nhung PB co the re theo truong enrich khac (PB31 re theo HDH: $enrich.output.exfil_os).
+        # nhung PB co the re theo truong enrich khac (PB07 re theo HDH: $enrich.output.exfil_os).
         mg = add(b.action("repeat_back_to_me", "mode_gate", {"call": gate_field}, col * X, 300))
         br.append(b.branch(head, mg, hcond))
         head, hcond, col = mg, [], col + 1
@@ -345,9 +345,7 @@ def build(api, b, pb, spec):
         rc = add(b.ssh("record" + sfx, "10.99.0.1", "ubuntu", KEY_EC2, record_cmd(cfg), (c + 1) * X, y))
         br.append(b.branch(nt, rc))
 
-    name = {"PB02": "PB02-quet-web", "PB03": "PB03-dang-nhap-web", "PB05": "PB05-sqli-traversal",
-            "PB15": "PB15-tai-cong-cu", "PB18": "PB18-scheduled-task", "PB23": "PB23-xoa-log",
-            "PB16": "PB16-reverse-shell", "PB31": "PB31-exfil"}[pb]
+    name = {"PB15": "PB15-tai-cong-cu", "PB23": "PB23-xoa-log"}.get(pb, f"{pb} - {spec['title']}")
     desc = f"DATN {pb} - {spec['title']}. Sinh boi build-workflows.py; sua o repo roi chay lai, khong sua tay."
     wf, hook = deploy(api, b, name, desc, acts, trigs, br, inp)
     return {"workflow": wf, "name": name, "hook": hook,
