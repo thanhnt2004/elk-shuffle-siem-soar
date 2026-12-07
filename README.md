@@ -10,6 +10,7 @@
 
 | Phần | Trạng thái ghi nhận |
 | --- | --- |
+| Kiểm thử 06–07/12/2026 | [31 ca kiểm thử PB01–PB07](docs/evidence/31-ca-kiem-thu.md). Phát hiện đúng 28/28 ca đơn lẻ và 11/11 chặng trong 3 ca chuỗi. |
 | Thu thập log | Tài liệu hạ tầng ghi nhận dữ liệu Windows, Ubuntu, Nginx và pfSense trong Elasticsearch. |
 | PB01 | Có biên bản đầu cuối cho một ca đối chứng bằng lưu lượng thật và một ca dương tính bằng log giả lập. |
 | Đợt triển khai 24–25/11/2026 | Biên bản ghi nhận 8 workflow và 16 rule trong đợt này, ngoài luồng PB01 đã có từ trước. |

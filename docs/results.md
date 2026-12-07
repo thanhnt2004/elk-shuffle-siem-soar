@@ -1,8 +1,12 @@
 # Kết quả đánh giá
 
-Các số liệu PB01 dưới đây được trích từ biên bản kiểm thử ngày 22 và 24/11/2026 của đồ án. Thời gian theo giờ Việt Nam.
+## Đợt kiểm thử 06–07/12/2026
 
-## PB01 R01
+Bộ chính gồm 28 ca đơn lẻ và 3 ca chuỗi. Cả 28 ca đơn lẻ đều sinh cảnh báo đúng quy tắc. Trong đó, 20 ca có thông báo hoặc hành động được hậu kiểm và 8 ca kết thúc ở nhánh `no_action`. Cả 11 chặng của ba chuỗi đều được phát hiện. Riêng R16 trong KC-3 hết hạn phê duyệt. [Bảng kết quả từng ca và từng chặng](evidence/31-ca-kiem-thu.md).
+
+## PB01 R01 trong tháng 11/2026
+
+Các số liệu PB01 dưới đây được trích từ biên bản kiểm thử ngày 22 và 24/11/2026 của đồ án. Thời gian theo giờ Việt Nam.
 
 | Đợt | Đầu vào | Kết quả |
 | --- | --- | --- |
